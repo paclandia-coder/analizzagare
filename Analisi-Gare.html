@@ -1222,7 +1222,7 @@ function viewImpostazioni(){
     kpi('FC massima',E.max?E.max+' bpm':'–','')+kpi('Soglia del lattato',E.lthr?E.lthr+' bpm':'–','')+kpi('Soglia aerobica',E.aet?E.aet+' bpm':'–','')+'</div></section>';
   h+='<section class="card"><h2>Sincronizzazione con Dropbox</h2><div class="fz-sync" data-dbxsync></div>'+
     '<p class="note" style="margin:10px 0 0">I dati sono nel file <b>dati.json</b> (attività e impostazioni) e <b>forza.json</b> (routine e diario) della cartella Dropbox «Applicazioni/Analisi-Gare» (in inglese «Apps»). Ogni giorno se ne fa una copia in <b>backup</b> e restano le ultime 10: per tornare indietro scaricane una e usala in «Esporta / ripristina dati» → «Ripristina da un backup».</p></section>';
-  h+='<section class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Esporta e ripristina</h2><button class="btn ghost sm" data-go="data">Apri Esporta / ripristina dati</button></div><p class="note" style="margin:6px 0 0">Esportare una copia dei dati in un file .json, ripristinarli da un file o da una copia di Dropbox, recuperare attività sostituite. La pagina non contiene dati: stanno in Dropbox.</p></section></div>';
+  h+='<section class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Esporta e ripristina</h2><div class="row" style="gap:8px;flex-wrap:wrap">'+(window.showDirectoryPicker?'<button class="btn ghost sm" data-act="tidyBk" title="Nella cartella backup tiene le '+HTML_KEEP+' copie della pagina più recenti ed elimina le altre e i file temporanei (.tmp, .crswap)">Tieni solo le ultime '+HTML_KEEP+' copie</button>':'')+'<button class="btn ghost sm" data-go="data">Apri Esporta / ripristina dati</button></div></div><p class="note" style="margin:6px 0 0">Esportare una copia dei dati in un file .json, ripristinarli da un file o da una copia di Dropbox, recuperare attività sostituite. La pagina non contiene dati: stanno in Dropbox.'+(window.showDirectoryPicker?' «Tieni solo le ultime '+HTML_KEEP+' copie» pulisce la cartella <b>backup</b> accanto ad Analisi-Gare.html (la prima volta scegli la cartella <b>analisi</b> in Dropbox).':'')+'</p><p class="note tidyMsg" role="status" style="margin:6px 0 0"></p></section></div>';
   return h}
 function hrInput(id,label,key,auto,note,unit){
   var v=S.hr[key],hasAuto=key!=='rest',isAge=key==='age',u=isAge?' anni':' bpm';
@@ -2787,7 +2787,7 @@ async function writeTo(dir,name,text){
   try{await tmo(w.write(text),30000);await tmo(w.close(),30000)}catch(e){try{await w.abort()}catch(_){}throw e}}
 /* backup: sottocartella "Backup" della cartella di salvataggio; si tengono solo i più recenti */
 async function tidyNow(){
-  var el=$('#tidyMsg');function say(t,bad){if(el){el.textContent=t;el.style.color=bad?'var(--kg,#c0392b)':'inherit';el.style.fontWeight='600'}toast(t)}
+  function say(t,bad){document.querySelectorAll('#tidyMsg,.tidyMsg').forEach(function(el){el.textContent=t;el.style.color=bad?'var(--kg,#c0392b)':'inherit';el.style.fontWeight='600'});toast(t)}
   SAVELOG=[];say('Pulizia in corso…');
   try{
     var dir=await getDir(false),bdir=await getBkDir(dir),tmp=0;
@@ -3037,7 +3037,7 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').replac
 
 load();render();S.pj=prefsJ();markUnsaved();if(S.loadNote)toast(S.loadNote);if(window.dbxLater)dbxLater();
 /* aggiornamento automatico: se online controlla che la pagina sul server non sia più nuova */
-var BUILD='1796718738';
+var BUILD='1796719401';
 (function(){
   if(!/^https?:$/.test(location.protocol)||!navigator.onLine||!window.fetch)return;
   try{if(sessionStorage.getItem('ag-upd')===BUILD+'|'+(readEmbed()||{}).rev)return}catch(e){}
