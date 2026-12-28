@@ -2143,20 +2143,21 @@ function z2Seg(s,lim){
 
 /* giudizio di una seduta */
 function z2Judge(s,R,lim){
-  var sg=[],near=R.hr!=null&&R.hr>=lim-8;
+  var sg=[],near=R.hr!=null&&Math.abs(R.hr-lim)<=8;
   if(R.hrvt!=null){var d=R.hrvt-lim;sg.push({k:d<-2?'alto':d>2?'basso':'ok',src:'α1',txt:'α1 = 0,75 a '+R.hrvt+' bpm'})}
   else if(R.alpha!=null){
     if(R.alpha<0.75&&R.hr<=lim+1)sg.push({k:'alto',src:'α1',txt:'α1 mediano '+nf(R.alpha,2)+' già sotto 0,75 con FC '+nf(R.hr,0)});
     else if(R.alpha>=0.9&&R.hr>=lim-2)sg.push({k:'basso',src:'α1',txt:'α1 mediano '+nf(R.alpha,2)+', ben sopra 0,75 vicino al limite'});
     else if(R.alpha>=0.75)sg.push({k:near?'ok':'na',src:'α1',txt:'α1 mediano '+nf(R.alpha,2)+(near?'':' (FC lontana dal limite)')})}
   if(R.dec!=null&&R.T>=40*60&&!R.hilly){
-    if(!near)sg.push({k:'na',src:'Deriva',txt:'deriva '+nf(R.dec,1)+' %, ma FC media lontana dal limite'});
+    if(!near)sg.push({k:'na',src:'Deriva',txt:'deriva '+nf(R.dec,1)+' %, ma FC media '+nf(R.hr,0)+(R.hr>lim?' troppo sopra il limite':' troppo sotto il limite')+': non conta'});
     else if(R.dec>7)sg.push({k:'alto',src:'Deriva',txt:'deriva '+nf(R.dec,1)+' % (> 7 %)'});
     else if(R.dec>=5)sg.push({k:'dubbio',src:'Deriva',txt:'deriva '+nf(R.dec,1)+' % (zona grigia 5–7 %)'});
     else if(R.dec<=3&&R.hr>=lim-3)sg.push({k:'basso',src:'Deriva',txt:'deriva '+nf(R.dec,1)+' % molto bassa vicino al limite'});
     else sg.push({k:'ok',src:'Deriva',txt:'deriva '+nf(R.dec,1)+' % (< 5 %)'})}
   if(s.talk){var th=s.talkHr||R.hr,atLim=th!=null&&th>=lim-3;
     if(s.talk==='short')sg.push({k:th!=null&&th<=lim+2?'alto':'na',src:'Talk test',txt:'solo frasi brevi'+(s.talkHr?' a '+s.talkHr+' bpm':'')});
+    else if(s.talk==='pause'&&th!=null&&th>lim+8)sg.push({k:'na',src:'Talk test',txt:'parlo con pause a '+nf(th,0)+' bpm: troppo sopra il limite, non conta'});
     else if(s.talk==='pause')sg.push({k:atLim?'ok':'alto',src:'Talk test',txt:'parlo con pause'+(s.talkHr?' a '+s.talkHr+' bpm':'')+(atLim?': sei sulla soglia':': già al limite sotto i '+lim)});
     else sg.push({k:atLim?'basso':'ok',src:'Talk test',txt:'frasi complete'+(s.talkHr?' a '+s.talkHr+' bpm':'')})}
   return sg}
@@ -3037,7 +3038,7 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').replac
 
 load();render();S.pj=prefsJ();markUnsaved();if(S.loadNote)toast(S.loadNote);if(window.dbxLater)dbxLater();
 /* aggiornamento automatico: se online controlla che la pagina sul server non sia più nuova */
-var BUILD='1797580341';
+var BUILD='1798452220';
 (function(){
   if(!/^https?:$/.test(location.protocol)||!navigator.onLine||!window.fetch)return;
   try{if(sessionStorage.getItem('ag-upd')===BUILD+'|'+(readEmbed()||{}).rev)return}catch(e){}
