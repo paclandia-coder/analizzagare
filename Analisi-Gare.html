@@ -1222,7 +1222,7 @@ function viewImpostazioni(){
     kpi('FC massima',E.max?E.max+' bpm':'–','')+kpi('Soglia del lattato',E.lthr?E.lthr+' bpm':'–','')+kpi('Soglia aerobica',E.aet?E.aet+' bpm':'–','')+'</div></section>';
   h+='<section class="card"><h2>Sincronizzazione con Dropbox</h2><div class="fz-sync" data-dbxsync></div>'+
     '<p class="note" style="margin:10px 0 0">I dati sono nel file <b>dati.json</b> (attività e impostazioni) e <b>forza.json</b> (routine e diario) della cartella Dropbox «Applicazioni/Analisi-Gare» (in inglese «Apps»). Ogni giorno se ne fa una copia in <b>backup</b> e restano le ultime 10: per tornare indietro scaricane una e usala in «Esporta / ripristina dati» → «Ripristina da un backup».</p></section>';
-  h+='<section class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Esporta e ripristina</h2><div class="row" style="gap:8px;flex-wrap:wrap">'+(window.showDirectoryPicker?'<button class="btn ghost sm" data-act="tidyBk" title="Nella cartella backup tiene le '+HTML_KEEP+' copie della pagina più recenti ed elimina le altre e i file temporanei (.tmp, .crswap)">Tieni solo le ultime '+HTML_KEEP+' copie</button>':'')+'<button class="btn ghost sm" data-go="data">Apri Esporta / ripristina dati</button></div></div><p class="note" style="margin:6px 0 0">Esportare una copia dei dati in un file .json, ripristinarli da un file o da una copia di Dropbox, recuperare attività sostituite. La pagina non contiene dati: stanno in Dropbox.'+(window.showDirectoryPicker?' «Tieni solo le ultime '+HTML_KEEP+' copie» pulisce la cartella <b>backup</b> accanto ad Analisi-Gare.html (la prima volta scegli la cartella <b>analisi</b> in Dropbox).':'')+'</p><p class="note tidyMsg" role="status" style="margin:6px 0 0"></p></section></div>';
+  h+='<section class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Esporta e ripristina</h2><div class="row" style="gap:8px;flex-wrap:wrap">'+(window.showDirectoryPicker?'<button class="btn ghost sm" data-act="tidyBk" title="Nella cartella backup tiene le '+HTML_KEEP+' copie della pagina più recenti ed elimina le altre e i file temporanei (.tmp, .crswap)">Tieni solo le ultime '+HTML_KEEP+' copie</button><button class="btn ghost sm" data-act="tidyDir" title="Scegli di nuovo la cartella analisi in Dropbox, poi esegue la pulizia">Cambia cartella</button>':'')+'<button class="btn ghost sm" data-go="data">Apri Esporta / ripristina dati</button></div></div><p class="note" style="margin:6px 0 0">Esportare una copia dei dati in un file .json, ripristinarli da un file o da una copia di Dropbox, recuperare attività sostituite. La pagina non contiene dati: stanno in Dropbox.'+(window.showDirectoryPicker?' «Tieni solo le ultime '+HTML_KEEP+' copie» pulisce la cartella <b>backup</b> accanto ad Analisi-Gare.html (la prima volta scegli la cartella <b>analisi</b> in Dropbox).':'')+'</p><p class="note tidyMsg" role="status" style="margin:6px 0 0"></p></section></div>';
   return h}
 function hrInput(id,label,key,auto,note,unit){
   var v=S.hr[key],hasAuto=key!=='rest',isAge=key==='age',u=isAge?' anni':' bpm';
@@ -2787,11 +2787,16 @@ async function writeTo(dir,name,text){
   var f=await tmo(dir.getFileHandle(name,{create:true}),8000),w=await tmo(f.createWritable(),8000);
   try{await tmo(w.write(text),30000);await tmo(w.close(),30000)}catch(e){try{await w.abort()}catch(_){}throw e}}
 /* backup: sottocartella "Backup" della cartella di salvataggio; si tengono solo i più recenti */
-async function tidyNow(){
+async function tidyNow(force){
   function say(t,bad){document.querySelectorAll('#tidyMsg,.tidyMsg').forEach(function(el){el.textContent=t;el.style.color=bad?'var(--kg,#c0392b)':'inherit';el.style.fontWeight='600'});toast(t)}
   SAVELOG=[];say('Pulizia in corso…');
   try{
-    var dir=await getDir(false),bdir=await getBkDir(dir),tmp=0;
+    var dir=await getDir(!!force),bdir=null,tmp=0,okDir=false;
+    /* la cartella giusta contiene Analisi-Gare.html e la sottocartella backup: altrimenti non si tocca niente e la scelta si dimentica */
+    try{await dir.getFileHandle('Analisi-Gare.html');okDir=true}catch(e0){if(!e0||(e0.name!=='NotFoundError'&&e0.name!=='TypeMismatchError'))throw e0}
+    if(okDir)for await(var x of dir.values()){if(x.kind==='directory'&&x.name.toLowerCase()===BK_DIR.toLowerCase())bdir=x}
+    if(!bdir){try{await tmo(idb('readwrite',function(st){return st.delete('dir')}),3000)}catch(e1){slog('cartella non dimenticata ('+errTxt(e1)+')')}
+      say('«'+dir.name+'» non è la cartella giusta: '+(okDir?'manca la sottocartella backup':'non contiene Analisi-Gare.html')+'. Non ho eliminato niente. Premi «Cambia cartella» e scegli la cartella analisi in Dropbox.',true);return}
     var res=await tidyBackups(dir,bdir);
     var TMP=/(^\..*\.tmp$)|(\.crswap$)/i;
     for(var d of [dir,bdir]){var nm=[];for await(var e of d.values()){if(e.kind==='file'&&TMP.test(e.name))nm.push(e.name)}
@@ -2860,7 +2865,7 @@ function openData(){
   var json=JSON.stringify(snapshot()),disp=null;try{disp=localStorage.getItem(KEY+'-displaced')}catch(e){}
   $('#overlay').innerHTML='<div class="modal"><div class="card" role="dialog" aria-label="Esporta e ripristina dati"><div class="row between"><h2 style="margin:0">Esporta / ripristina dati</h2><button class="btn ghost sm" data-act="closeData">Chiudi</button></div>'+
    '<h3>Sincronizzazione con Dropbox</h3><p class="note" style="margin:0">'+((window.dbx&&dbx.connected())?'Collegato: attività, impostazioni, routine e diario sono uguali su tutti i dispositivi; ogni giorno se ne fa una copia in Dropbox.':'Non collegato.')+' Collegamento, stato e copie di sicurezza sono in <button class="btn ghost sm" data-go="impostazioni">Impostazioni</button></p>'+
-   (window.showDirectoryPicker?'<h3>Copie della pagina</h3><p class="note" style="margin:0 0 6px">Nella cartella <b>backup</b> accanto ad Analisi-Gare.html si accumulano le copie della pagina fatte quando cambia l\u2019app. Questo pulsante tiene le <b>'+HTML_KEEP+' più recenti</b> ed elimina le altre e i file temporanei (.tmp, .crswap). Alla prima volta scegli la cartella <b>analisi</b> in Dropbox: poi il browser la ricorda.</p><div class="row"><button class="btn ghost sm" data-act="tidyBk">Tieni solo le ultime '+HTML_KEEP+' copie</button></div><p class="note" id="tidyMsg" role="status" style="margin:6px 0 0"></p>':'')+
+   (window.showDirectoryPicker?'<h3>Copie della pagina</h3><p class="note" style="margin:0 0 6px">Nella cartella <b>backup</b> accanto ad Analisi-Gare.html si accumulano le copie della pagina fatte quando cambia l\u2019app. Questo pulsante tiene le <b>'+HTML_KEEP+' più recenti</b> ed elimina le altre e i file temporanei (.tmp, .crswap). Alla prima volta scegli la cartella <b>analisi</b> in Dropbox: poi il browser la ricorda.</p><div class="row"><button class="btn ghost sm" data-act="tidyBk">Tieni solo le ultime '+HTML_KEEP+' copie</button> <button class="btn ghost sm" data-act="tidyDir">Cambia cartella</button></div><p class="note" id="tidyMsg" role="status" style="margin:6px 0 0"></p>':'')+
    '<h3>Esporta i dati</h3><p class="note" style="margin:0 0 6px">Una copia di tutti i dati (attività, scarpe, impostazioni, scheda Forza) in un file .json da tenere dove vuoi: si ripristina qui sotto. Le copie giornaliere automatiche sono in Dropbox.</p><div class="row"><button class="btn ghost sm" data-act="dl">Scarica .json</button><button class="btn ghost sm" data-act="copyJson">Copia il testo</button></div>'+
    '<textarea id="dJson" readonly aria-label="Dati delle gare">'+esc(json)+'</textarea>'+
    '<h3>Ripristina da un backup</h3><div class="row"><input type="file" id="impFile" accept=".json,application/json" style="width:auto"></div>'+
@@ -2952,6 +2957,7 @@ document.addEventListener('click',function(e){
     S.races.push(r);if(S.selected.length<8)S.selected.push(r.id);S.current=r.id;S.draft=null;S.draftMsg='';S.draftInfo='';save();go('scheda');toast('Attività salvata')}
   else if(a==='closeData'){$('#overlay').innerHTML=''}
   else if(a==='tidyBk'){tidyNow()}
+  else if(a==='tidyDir'){tidyNow(true)}
   else if(a==='dl'){dlBlob('analisi-gare-dati-'+stampName()+'.json',$('#dJson').value,'application/json');toast('Se il download non parte, usa “Copia il testo”.')}
   else if(a==='copyJson'){
     var ta=$('#dJson');
@@ -3038,7 +3044,7 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').replac
 
 load();render();S.pj=prefsJ();markUnsaved();if(S.loadNote)toast(S.loadNote);if(window.dbxLater)dbxLater();
 /* aggiornamento automatico: se online controlla che la pagina sul server non sia più nuova */
-var BUILD='1798452220';
+var BUILD='1798454273';
 (function(){
   if(!/^https?:$/.test(location.protocol)||!navigator.onLine||!window.fetch)return;
   try{if(sessionStorage.getItem('ag-upd')===BUILD+'|'+(readEmbed()||{}).rev)return}catch(e){}
