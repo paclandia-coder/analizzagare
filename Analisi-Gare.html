@@ -253,6 +253,7 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 .fz-bar .btn{background:var(--s1);border-color:var(--s1);color:#fff}
 @media(prefers-reduced-motion:no-preference){.fz-flash{animation:fzfl .6s}@keyframes fzfl{from{background:var(--s1)}}}
 .fz-steps{margin:0;padding-left:20px}
+.fz-blk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0!important}.fz-blk .fz-tag{margin:0;font-weight:400}
 .fz-sync input{font:16px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 10px}.fz-sync .btn{min-height:44px}.fz-steps li{margin:6px 0 10px}
 .fzf{stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fzh{fill:var(--ink)}
@@ -2304,7 +2305,7 @@ document.addEventListener('drop',function(e){var d=e.target.closest&&e.target.cl
 var B='<line class="fzfl" x1="6" y1="92" x2="114" y2="92"/>';
 var RN={P:'Forza pesante',G:'Una gamba',C:'Polpaccio e piede',X:'Pliometria',S:'Anca o core',N:'Complementare'};
 var ZN={q:'quadricipiti',p:'glutei e femorali'};
-var SEC=[['fzq','1. Quadricipiti','1'],['fzp','2. Glutei e femorali','2'],['fzc','3. Polpacci e piede','3'],['fzx','4. Pliometria','4'],['fza','5. Anca e adduttori','5'],['fzk','6. Core','6']];
+var SEC=[['fzq','1. Quadricipiti','1'],['fzp','2. Glutei e femorali','2'],['fzc','3. Polpacci e piede','3'],['fzx','4. Pliometria','4'],['fza','5. Anca e adduttori','5'],['fzk','6. Core','6'],['fzt','7. Corpo libero a tempo','7']];
 /* id, nome, descrizione, svg, ruolo, zona, serie, ripetizioni, recupero s, unità, per gamba/lato, secondi per ripetizione */
 var R=[
 ['1.1','Squat con bilanciere','Bilanciere sui trapezi. Scendi a cosce parallele al pavimento e risali spingendo con tutto il piede. È l\'esercizio pesante principale.','<circle class="fzh" cx="54" cy="28" r="6"/><polyline class="fzf" points="52,36 44,62 66,64 62,90 74,90"/><line class="fze" x1="32" y1="38" x2="70" y2="38"/><rect class="fzef" x="28" y="31" width="5" height="14" rx="1"/><rect class="fzef" x="69" y="31" width="5" height="14" rx="1"/><polyline class="fzf" points="51,40 60,44 62,39"/>','P','q',4,5,120,'rip.',0,4],
@@ -2334,13 +2335,41 @@ var R=[
 ['6.1','Dead bug','Sdraiato sulla schiena, braccia in alto e ginocchia a 90°. Allunga un braccio e la gamba opposta senza staccare la zona lombare dal tappeto, poi alterna.','<circle class="fzh" cx="14" cy="84" r="6"/><line class="fzf" x1="22" y1="86" x2="62" y2="86"/><line class="fzf" x1="30" y1="86" x2="32" y2="58"/><line class="fzf" x1="30" y1="86" x2="8" y2="70"/><polyline class="fzf" points="62,86 64,62 84,62"/><line class="fzf" x1="62" y1="86" x2="108" y2="80"/>','S','k',2,10,30,'rip./lato',1,2],
 ['6.2','Ginocchia alla spalliera','Appeso al piolo più alto, porta le ginocchia verso il petto senza dondolare. Se la presa cede, fallo con la schiena appoggiata alla spalliera.','<line class="fzk" x1="40" y1="6" x2="40" y2="92"/><line class="fzk" x1="40" y1="12" x2="56" y2="12"/><line class="fzk" x1="40" y1="40" x2="48" y2="40"/><line class="fzk" x1="40" y1="70" x2="48" y2="70"/><line class="fzf" x1="56" y1="12" x2="58" y2="30"/><circle class="fzh" cx="66" cy="24" r="6"/><line class="fzf" x1="58" y1="30" x2="58" y2="58"/><polyline class="fzf" points="58,58 82,54 82,76"/>','S','k',3,10,60,'rip.',0,2],
 ['6.3','Pallof press','Elastico agganciato alla spalliera all\'altezza del petto, tu di fianco. Spingi le mani avanti e resisti 2–3 secondi senza ruotare il busto.','<line class="fzk" x1="12" y1="10" x2="12" y2="92"/><line class="fzk" x1="12" y1="44" x2="20" y2="44"/><circle class="fzh" cx="74" cy="20" r="6"/><line class="fzf" x1="74" y1="28" x2="74" y2="58"/><polyline class="fzf" points="66,90 74,58 82,90"/><polyline class="fzf" points="74,36 64,44 58,44"/><line class="fze" x1="20" y1="44" x2="58" y2="44"/>','S','k',2,10,30,'rip./lato',1,3],
-['6.4','Bird dog','A quattro zampe, allunga un braccio e la gamba opposta. Tieni 3 secondi con il bacino fermo, poi cambia lato.','<circle class="fzh" cx="26" cy="56" r="6"/><line class="fzf" x1="34" y1="64" x2="70" y2="64"/><line class="fzf" x1="34" y1="64" x2="34" y2="90"/><line class="fzf" x1="34" y1="64" x2="10" y2="70"/><polyline class="fzf" points="70,64 70,90 90,90"/><line class="fzf" x1="70" y1="64" x2="108" y2="58"/>','S','k',2,8,30,'rip./lato',1,4]
+['6.4','Bird dog','A quattro zampe, allunga un braccio e la gamba opposta. Tieni 3 secondi con il bacino fermo, poi cambia lato.','<circle class="fzh" cx="26" cy="56" r="6"/><line class="fzf" x1="34" y1="64" x2="70" y2="64"/><line class="fzf" x1="34" y1="64" x2="34" y2="90"/><line class="fzf" x1="34" y1="64" x2="10" y2="70"/><polyline class="fzf" points="70,64 70,90 90,90"/><line class="fzf" x1="70" y1="64" x2="108" y2="58"/>','S','k',2,8,30,'rip./lato',1,4],
+['7.1','Corsetta sul posto','Corsa leggera sul posto, appoggi morbidi sull\'avampiede e braccia rilassate. Apre e chiude il riscaldamento.','<circle class="fzh" cx="60" cy="18" r="6"/><polyline class="fzf" points="60,26 58,56"/><polyline class="fzf" points="58,56 58,88 66,90"/><polyline class="fzf" points="58,56 74,64 64,80"/><polyline class="fzf" points="60,32 50,42 58,48"/><polyline class="fzf" points="60,32 70,42 76,34"/>','N','w',1,60,0,'sec',0,1],
+['7.2','Balzelli sul posto','Piccoli salti sul posto a piedi uniti, bassi e morbidi, con le ginocchia appena piegate.','<circle class="fzh" cx="60" cy="14" r="6"/><polyline class="fzf" points="60,22 60,50"/><polyline class="fzf" points="60,50 57,78 63,83"/><polyline class="fzf" points="60,50 65,78 71,83"/><polyline class="fzf" points="60,28 51,44"/><polyline class="fzf" points="60,28 69,44"/><line class="fza" x1="88" y1="44" x2="88" y2="76" marker-start="url(#fzar)" marker-end="url(#fzar)"/>','N','w',1,60,0,'sec',0,1],
+['7.3','Torsioni laterali del tronco','In piedi, piedi larghi come le spalle. Ruota il busto a destra e a sinistra in modo fluido, con il bacino quasi fermo.','<circle class="fzh" cx="60" cy="24" r="6"/><polyline class="fzf" points="60,32 60,58"/><polyline class="fzf" points="48,90 60,58 72,90"/><polyline class="fzf" points="60,38 42,44 58,50"/><polyline class="fzf" points="60,38 78,44 62,50"/><path class="fza" d="M40 14 Q60 0 82 14" marker-end="url(#fzar)"/>','N','w',1,60,0,'sec',0,1],
+['7.4','Squat a corpo libero','Piedi larghi come le spalle. Scendi portando indietro il bacino, talloni a terra e schiena dritta, poi risali. Ritmo regolare per tutto il tempo.','<circle class="fzh" cx="54" cy="28" r="6"/><polyline class="fzf" points="52,36 44,62 66,64 62,90 74,90"/><polyline class="fzf" points="51,42 64,44 78,42"/>','N','i',3,50,10,'sec',0,1],
+['7.5','Affondi frontali alternati','Passo lungo in avanti, scendi finché il ginocchio dietro sfiora il pavimento, poi spingi e torna in piedi. Cambia gamba a ogni ripetizione.','<circle class="fzh" cx="56" cy="26" r="6"/><polyline class="fzf" points="56,34 56,62"/><polyline class="fzf" points="56,62 78,64 78,90 88,90"/><polyline class="fzf" points="56,62 42,86 26,88"/><polyline class="fzf" points="56,40 48,52 56,58"/><path class="fza" d="M84 44 L106 44" marker-end="url(#fzar)"/>','G','i',3,50,10,'sec',0,1],
+['7.6','Affondi laterali alternati','Passo ampio di lato: piega la gamba che si sposta e tieni tesa l\'altra, con il bacino indietro. Torna al centro e cambia lato.','<circle class="fzh" cx="68" cy="30" r="6"/><polyline class="fzf" points="66,38 60,64"/><polyline class="fzf" points="60,64 82,68 80,90 90,90"/><polyline class="fzf" points="60,64 22,90 14,90"/><polyline class="fzf" points="65,44 78,52"/><path class="fza" d="M84 48 L106 48" marker-end="url(#fzar)"/>','G','i',3,50,10,'sec',0,1],
+['7.7','Step-up alternati su sedia','Un piede sulla sedia, sali spingendo con quella gamba e scendi con controllo. Cambia gamba a ogni ripetizione. Usa una sedia stabile, appoggiata al muro.','<line class="fzk" x1="100" y1="34" x2="100" y2="92"/><line class="fzk" x1="66" y1="62" x2="100" y2="62"/><line class="fzk" x1="66" y1="62" x2="66" y2="92"/><circle class="fzh" cx="52" cy="14" r="6"/><polyline class="fzf" points="52,22 50,48"/><polyline class="fzf" points="50,48 72,48 74,62 82,62"/><polyline class="fzf" points="50,48 44,70 40,90 48,90"/><polyline class="fzf" points="52,28 60,42"/><path class="fza" d="M24 66 L24 44" marker-end="url(#fzar)"/>','G','i',3,50,10,'sec',0,1],
+['7.8','Calf raise a corpo libero','In piedi, sali sulle punte con entrambi i piedi e scendi lentamente. Se serve, appoggia una mano al muro per l\'equilibrio.','<circle class="fzh" cx="60" cy="14" r="6"/><polyline class="fzf" points="60,22 60,50"/><polyline class="fzf" points="60,50 58,80 66,90"/><polyline class="fzf" points="60,28 54,42 56,54"/><path class="fza" d="M88 74 L88 50" marker-end="url(#fzar)"/>','C','i',3,60,10,'sec',0,1],
+['7.9','Calf raise su una gamba','Come il calf raise, ma su una gamba sola. Fai tutto il tempo su una gamba, recupera, poi passa all\'altra.','<circle class="fzh" cx="60" cy="14" r="6"/><polyline class="fzf" points="60,22 60,50"/><polyline class="fzf" points="60,50 58,80 66,90"/><polyline class="fzf" points="60,50 66,66 48,72"/><polyline class="fzf" points="60,28 54,42 56,54"/><path class="fza" d="M88 74 L88 50" marker-end="url(#fzar)"/>','C','i',3,30,10,'sec/gamba',1,1],
+['7.10','Tibialis raise a tempo','Schiena al muro e piedi un po\' avanti. Tieni i talloni a terra e solleva le punte verso gli stinchi, poi scendi piano.','<line class="fzk" x1="20" y1="10" x2="20" y2="92"/><circle class="fzh" cx="30" cy="20" r="6"/><polyline class="fzf" points="32,28 40,56 66,88 78,80"/><path class="fza" d="M92 88 L92 68" marker-end="url(#fzar)"/>','C','i',3,50,10,'sec',0,1],
+['7.11','Addominali alti','Sdraiato con anche e ginocchia a 90°, mani ai lati della testa. Solleva le spalle con gli addominali, senza tirare il collo.','<circle class="fzh" cx="22" cy="66" r="6"/><polyline class="fzf" points="28,72 44,86 62,86"/><polyline class="fzf" points="62,86 64,58 88,58"/><polyline class="fzf" points="32,76 34,62 26,60"/><path class="fza" d="M12 54 Q18 42 32 42" marker-end="url(#fzar)"/>','S','k',3,50,10,'sec',0,1],
+['7.12','Addominali bassi','Sdraiato sulla schiena, solleva le gambe con gli addominali e riabbassale con controllo, tenendo la zona lombare a terra. Segui l\'esecuzione del video del coach.','<circle class="fzh" cx="14" cy="84" r="6"/><polyline class="fzf" points="22,87 62,87"/><polyline class="fzf" points="62,87 88,62 104,44"/><polyline class="fzf" points="28,87 48,90"/><path class="fza" d="M112 78 Q116 62 110 50" marker-end="url(#fzar)"/>','S','k',3,50,10,'sec',0,1],
+['7.13','Addominali incrociati','Come una bicicletta: porta il gomito verso il ginocchio opposto mentre l\'altra gamba si allunga, poi cambia lato.','<circle class="fzh" cx="24" cy="64" r="6"/><polyline class="fzf" points="30,70 46,86 62,86"/><polyline class="fzf" points="62,86 52,58 76,60"/><polyline class="fzf" points="62,86 104,68"/><polyline class="fzf" points="34,74 44,62 30,58"/>','S','k',3,50,10,'sec',0,1],
+['7.14','Addominali laterali alternati','Sdraiato con le braccia aperte e le ginocchia piegate insieme. Porta le ginocchia da un lato, torna al centro e vai dall\'altro, con le spalle a terra.','<circle class="fzh" cx="60" cy="16" r="6"/><polyline class="fzf" points="60,24 60,54"/><polyline class="fzf" points="26,32 60,30 94,32"/><polyline class="fzf" points="60,54 86,58 82,80"/><polyline class="fzd" points="60,54 34,58 38,80"/><path class="fza" d="M46 90 L74 90" marker-end="url(#fzar)"/>','S','k',3,50,10,'sec',0,1],
+['7.15','Plank','Appoggio su avambracci e punte dei piedi, gomiti sotto le spalle. Corpo in linea, addominali e glutei attivi, senza inarcare la schiena.','<circle class="fzh" cx="22" cy="58" r="6"/><polyline class="fzf" points="30,64 64,72 104,84 106,90"/><polyline class="fzf" points="32,65 32,89 16,89"/>','S','k',3,50,10,'sec',0,1],
+['7.16','Plank laterale','Appoggio su un avambraccio e sul lato del piede, corpo in linea e bacino alto. Fai tutto il tempo su un lato, recupera, poi cambia.','<circle class="fzh" cx="22" cy="54" r="6"/><polyline class="fzf" points="29,61 64,74 106,88"/><polyline class="fzf" points="32,63 32,89 18,89"/><polyline class="fzf" points="36,64 44,40"/>','S','k',3,50,10,'sec/lato',1,1]
 ];
 var E={};R.forEach(function(r){E[r[0]]={id:r[0],n:r[1],d:r[2],s:r[3],r:r[4],z:r[5],sets:r[6],reps:r[7],rest:r[8],u:r[9],l:r[10],spr:r[11]}});
 var KB=['1.1','2.1','2.2'],KM=['1.2','1.3','1.4','1.5','1.6','2.3','2.6','2.7','3.1','3.2'];
 function kind(id){return KB.indexOf(id)>-1?'b':KM.indexOf(id)>-1?'m':'c'}
 var REC=[{key:'A',name:'Forza A – martedì',items:[['1.1',3,8,120],['2.3',3,8,60],['3.1',3,10,45],['4.1',2,10,60],['5.1',2,20,45],['6.3',2,10,30]]},
  {key:'B',name:'Forza B – venerdì',items:[['2.1',3,8,120],['1.3',3,8,60],['3.2',3,12,60],['3.3',2,15,45],['4.5',2,10,45],['6.1',2,10,30]]}];
+/* circuiti a corpo libero: esercizi 7.x a tempo, serie = giri; il blocco viene dalla zona (w = riscaldamento, i = arti inferiori, k = core) */
+var CIRC=[{key:'C',name:'Corpo libero – gambe e core',items:R.filter(function(r){return r[0].indexOf('7.')===0}).map(function(r){return[r[0],r[6],r[7],r[8]]})}];
+CIRC[0].items.splice(3,0,CIRC[0].items[0]); /* il riscaldamento finisce con un altro minuto di corsetta */
+var BN={w:'Riscaldamento',i:'Arti inferiori',k:'Core'};
+function timed(id){return String(id).indexOf('7.')===0}
+function isCirc(items){return items.length>0&&items.every(function(i){return timed(i.id)})}
+function iSec(i){return num(i.sets,0)*(num(i.reps,0)+num(i.rest,0))*(E[i.id].l?2:1)}
+function mmss(s){return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')}
+function blockHead(items,x,noT){var i=items[x];if(!timed(i.id))return '';var z=E[i.id].z,p=items[x-1];if(p&&timed(p.id)&&E[p.id].z===z)return '';
+  var b=[];for(var k=x;k<items.length&&timed(items[k].id)&&E[items[k].id].z===z;k++)b.push(items[k]);
+  var g=z!=='w'&&b.every(function(y){return Number(y.sets)===Number(b[0].sets)})?b[0].sets:null;
+  return '<h3 class="fz-blk">'+BN[z]+'<span class="fz-tag">'+(g!=null?fe(g)+(Number(g)===1?' giro':' giri'):'')+(noT?'':(g!=null?' · ':'')+mmss(b.reduce(function(a,y){return a+iSec(y)},0)))+'</span></h3>'}
 var DUP=[['1.3','1.6'],['2.3','2.6'],['2.2','2.7'],['2.5','2.7']];
 function fe(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pl(n){return n===1?'1 esercizio':n+' esercizi'}
@@ -2501,16 +2530,19 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 window.addEventListener('online',function(){later()});
 var pt=null;
 function persist(now){clearTimeout(pt);if(now){save();later();return}pt=setTimeout(function(){save();later()},400)}
-function seed(){var f=F(),ch=false;REC.forEach(function(r){if(f.seeded.indexOf(r.key)<0){if(!f.routines.some(function(x){return x.name===r.name})){var rr=recR(r);rr.t=r.key==='B'?1:2;f.routines.push(rr)}f.seeded.push(r.key);ch=true}});if(ch)persist(true)}
+function seed(){var f=F(),ch=false;REC.concat(CIRC).forEach(function(r){if(f.seeded.indexOf(r.key)<0){if(!f.routines.some(function(x){return x.name===r.name})){var rr=recR(r);rr.t=r.key==='C'?.5:r.key==='B'?1:2;f.routines.push(rr)}f.seeded.push(r.key);ch=true}});if(ch)persist(true)}
 
 function calc(items){
-  var sec=300,plyo=0,roles={},hz={};
+  var circ=isCirc(items),sec=circ?0:300,plyo=0,roles={},hz={};
   items.forEach(function(i){var e=E[i.id];if(!e)return;var m=e.l?2:1,s=num(i.sets,0),r=num(i.reps,0),rest=num(i.rest,0);
-    sec+=s*(r*e.spr*m+10)+Math.max(s-1,0)*rest+60;roles[e.r]=(roles[e.r]||0)+1;
+    sec+=timed(i.id)?iSec(i):s*(r*e.spr*m+10)+Math.max(s-1,0)*rest+60;roles[e.r]=(roles[e.r]||0)+1;
     if(e.r==='X')plyo+=s*r*m;if(e.r==='P')hz[e.z]=(hz[e.z]||0)+1});
-  return{min:Math.round(sec/60),plyo:plyo,roles:roles,hz:hz,pz:hz.q&&hz.p?'misto':hz.q?'q':hz.p?'p':''}}
+  return{circ:circ,min:Math.round(sec/60),plyo:plyo,roles:roles,hz:hz,pz:hz.q&&hz.p?'misto':hz.q?'q':hz.p?'p':''}}
 function checks(c){
   var f=F(),st=f.draft,L=[];
+  if(c.circ){['w','i','k'].forEach(function(k){var z=[k,BN[k]];var b=st.items.filter(function(i){return E[i.id].z===z[0]});if(b.length)L.push(['ok',z[1]+': '+pl(b.length)+', '+mmss(b.reduce(function(a,i){return a+iSec(i)},0))])});
+    L.push(['in','Circuito: fai gli esercizi di un blocco uno dopo l\'altro, poi ricomincia per il numero di giri indicato. Il riscaldamento si fa una volta sola.']);
+    L.push(['in','Seduta a corpo libero: non sostituisce il lavoro con carichi pesanti delle routine Forza A e B.']);return L}
   ['P','G','C','X','S'].forEach(function(k){L.push(c.roles[k]?['ok',RN[k]+': '+pl(c.roles[k])]:['wa','Manca un esercizio di '+RN[k].toLowerCase()])});
   if(!st.items.length)return L;
   if(c.min>40)L.push(['wa','Durata stimata '+c.min+'′: oltre i 40 minuti. Togli un esercizio o una serie.']);
@@ -2524,7 +2556,7 @@ function checks(c){
   var d=DUP.filter(function(x){return has(x[0])&&has(x[1])})[0];
   if(d)L.push(['wa','Hai due varianti dello stesso esercizio ('+d[0]+' e '+d[1]+'): tienine una.']);
   if(c.pz==='q'||c.pz==='p'){
-    var o=f.routines.filter(function(s){return s.id!==st.id}).sort(function(a,b){return b.t-a.t})[0];
+    var o=f.routines.filter(function(s){return s.id!==st.id&&!isCirc(s.items)}).sort(function(a,b){return b.t-a.t})[0];
     if(o){var oz=calc(o.items).pz;
       if(oz===c.pz)L.push(['wa','Anche «'+o.name+'» ha il pesante su '+ZN[c.pz]+': alterna con l\'altra zona.']);
       else L.push(['in','Pesante su '+ZN[c.pz]+'. Si alterna bene con «'+o.name+'».'])}
@@ -2535,17 +2567,17 @@ function checks(c){
 function dotRow(x){return '<li class="fz-'+x[0]+'"><span class="fz-dot" aria-hidden="true">'+(x[0]==='ok'?'✓':x[0]==='wa'?'!':'i')+'</span><span>'+fe(x[1])+'</span></li>'}
 function renderChecks(){
   var st=F().draft,c=calc(st.items),L=checks(c),miss=['P','G','C','X','S'].filter(function(k){return !c.roles[k]}).length;
-  $f('fzStats').innerHTML='<div><div class="fz-big">'+(st.items.length?c.min+'′':'–')+'</div><span>durata stimata</span></div><div><div class="fz-big">'+(5-miss)+'/5</div><span>ruoli coperti</span></div><div><div class="fz-big">'+c.plyo+'</div><span>contatti salti</span></div>';
+  $f('fzStats').innerHTML='<div><div class="fz-big">'+(st.items.length?c.min+'′':'–')+'</div><span>durata stimata</span></div><div><div class="fz-big">'+(c.circ?st.items.length:(5-miss)+'/5')+'</div><span>'+(c.circ?'esercizi':'ruoli coperti')+'</span></div>'+(c.circ?'':'<div><div class="fz-big">'+c.plyo+'</div><span>contatti salti</span></div>');
   $f('fzChk').innerHTML=L.map(dotRow).join('');
-  $f('fzBsum').textContent=st.items.length?(st.name?st.name+' · ':'')+pl(st.items.length)+' · '+c.min+'′ · '+(5-miss)+'/5 ruoli':'Routine vuota';
+  $f('fzBsum').textContent=st.items.length?(st.name?st.name+' · ':'')+pl(st.items.length)+' · '+c.min+'′'+(c.circ?'':' · '+(5-miss)+'/5 ruoli'):'Routine vuota';
   var wa=L.filter(function(x){return x[0]==='wa'}).length;
-  $f('fzBmsg').textContent=!st.items.length?'Tocca «Aggiungi» su un esercizio':wa?wa+(wa>1?' avvisi da controllare':' avviso da controllare'):'Completa ed equilibrata'}
+  $f('fzBmsg').textContent=!st.items.length?'Tocca «Aggiungi» su un esercizio':wa?wa+(wa>1?' avvisi da controllare':' avviso da controllare'):c.circ?'Circuito a corpo libero':'Completa ed equilibrata'}
 function renderList(){
   var st=F().draft;$f('fzName').value=st.name||'';
-  $f('fzList').innerHTML=st.items.length?st.items.map(function(i,x){var e=E[i.id];return '<div class="fz-it">'+pic(e)+'<div><b>'+e.id+' '+fe(e.n)+'</b><span class="fz-tag">'+RN[e.r]+'</span><div class="fz-ctl">'+
-    '<label>Serie<input type="number" inputmode="numeric" min="1" max="10" data-fzf="sets" data-i="'+x+'" value="'+fe(i.sets)+'"></label>'+
+  $f('fzList').innerHTML=st.items.length?st.items.map(function(i,x){var e=E[i.id];return blockHead(st.items,x)+'<div class="fz-it">'+pic(e)+'<div><b>'+e.id+' '+fe(e.n)+'</b><span class="fz-tag">'+RN[e.r]+'</span><div class="fz-ctl">'+
+    '<label>'+(timed(i.id)?'Giri':'Serie')+'<input type="number" inputmode="numeric" min="1" max="10" data-fzf="sets" data-i="'+x+'" value="'+fe(i.sets)+'"></label>'+
     '<label>'+fe(e.u)+'<input type="number" inputmode="numeric" min="1" max="100" data-fzf="reps" data-i="'+x+'" value="'+fe(i.reps)+'"></label>'+
-    '<label>Recupero s<input type="number" inputmode="numeric" min="0" max="300" step="15" data-fzf="rest" data-i="'+x+'" value="'+fe(i.rest)+'"></label>'+
+    '<label>Recupero s<input type="number" inputmode="numeric" min="0" max="300" step="'+(timed(i.id)?5:15)+'" data-fzf="rest" data-i="'+x+'" value="'+fe(i.rest)+'"></label>'+
     '<div class="fz-mv"><button class="btn ghost sm" data-fz="up" data-i="'+x+'" aria-label="Sposta su"'+(x?'':' disabled')+'>↑</button><button class="btn ghost sm" data-fz="down" data-i="'+x+'" aria-label="Sposta giù"'+(x<st.items.length-1?'':' disabled')+'>↓</button><button class="btn ghost sm danger" data-fz="rm" data-i="'+x+'" aria-label="Togli">×</button></div></div></div></div>'}).join(''):
     '<p class="fz-empty">La routine è vuota. Tocca «Aggiungi» sugli esercizi del catalogo qui sotto, oppure apri una routine salvata.</p>';
   document.querySelectorAll('[data-fz="add"]').forEach(function(b){var on=st.items.some(function(i){return i.id===b.dataset.id});b.textContent=on?'Nella routine · togli':'Aggiungi';b.className=on?'btn ghost fz-on':'btn'});
@@ -2560,7 +2592,7 @@ function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 function fmtD(d){var p=String(d).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 function fmtKg(v){return String(v).replace('.',',')}
 function lastOf(id){return F().log.filter(function(e){return e.id!==editLog}).sort(function(a,b){return (b.date+b.t).localeCompare(a.date+a.t)}).map(function(e){return e.items.filter(function(i){return i.id===id})[0]}).filter(Boolean)[0]}
-function hint(id){var l=lastOf(id);if(!l)return 'Prima volta: scegli un carico con cui ti restano 3–4 ripetizioni.';
+function hint(id){var l=lastOf(id);if(timed(id))return l?'Ultima volta: '+l.sets+' × '+l.reps+' '+E[id].u+'.':'';if(!l)return 'Prima volta: scegli un carico con cui ti restano 3–4 ripetizioni.';
   var k=kind(id),base='Ultima volta: '+(k!=='c'&&l.kg!==''?fmtKg(l.kg)+' kg, ':'')+l.reps+' rip.'+(l.rir!==''?', margine '+l.rir:'')+'. ';
   if(l.rir==='')return base+'Indica il margine per avere il consiglio sul carico.';
   if(Number(l.rir)>=3)return base+(k==='b'?'Aumenta di 2,5 kg.':k==='m'?'Aumenta di 1–2 kg per manubrio.':'Aumenta le ripetizioni o usa un elastico più duro.');
@@ -2570,14 +2602,14 @@ function renderDSel(){var sel=$f('fzDr'),r=routines(),v=sel.value;
   sel.innerHTML=r.length?r.map(function(x){return '<option value="'+fe(x.id)+'">'+fe(x.name)+'</option>'}).join(''):'<option value="">Salva prima una routine</option>';
   if(r.some(function(x){return x.id===v}))sel.value=v}
 function renderDForm(pref){var sel=$f('fzDr'),r=routines().filter(function(x){return x.id===sel.value})[0];
-  if(!pref)dItems=r?r.items.map(function(i){var l=lastOf(i.id);return{id:i.id,sets:i.sets,target:i.reps,kg:l&&kind(i.id)!=='c'?l.kg:'',reps:i.reps,rir:''}}):[];
-  $f('fzDf').innerHTML=dItems.length?dItems.map(function(i,x){var e=E[i.id],k=kind(i.id);return '<div class="fz-it">'+pic(e)+'<div><b>'+e.id+' '+fe(e.n)+'</b><span class="fz-tag">Previsto '+fe(i.sets)+' × '+fe(i.target)+' '+fe(e.u)+'</span><div class="fz-ctl">'+
+  if(!pref)dItems=r?r.items.filter(function(i){return E[i.id].z!=='w'}).map(function(i){var l=lastOf(i.id);return{id:i.id,sets:i.sets,target:i.reps,kg:l&&kind(i.id)!=='c'?l.kg:'',reps:i.reps,rir:''}}):[];
+  $f('fzDf').innerHTML=dItems.length?dItems.map(function(i,x){var e=E[i.id],k=kind(i.id);return blockHead(dItems,x,true)+'<div class="fz-it">'+pic(e)+'<div><b>'+e.id+' '+fe(e.n)+'</b><span class="fz-tag">Previsto '+fe(i.sets)+' × '+fe(i.target)+' '+fe(e.u)+'</span><div class="fz-ctl">'+
     (k!=='c'?'<label>'+(k==='m'?'Kg per manubrio':'Kg totali')+'<input type="number" inputmode="decimal" min="0" max="300" step="0.5" data-fzd="kg" data-i="'+x+'" value="'+fe(i.kg)+'"></label>':'')+
-    '<label>Rip. fatte<input type="number" inputmode="numeric" min="0" max="100" data-fzd="reps" data-i="'+x+'" value="'+fe(i.reps)+'"></label>'+
-    '<label>Margine<select data-fzd="rir" data-i="'+x+'"><option value="">–</option>'+['0','1','2','3','4'].map(function(v){return '<option'+(String(i.rir)===v?' selected':'')+' value="'+v+'">'+(v==='4'?'4+':v)+'</option>'}).join('')+'</select></label></div><p class="fz-note">'+fe(hint(i.id))+'</p></div></div>'}).join(''):
+    '<label>'+(timed(i.id)?'Secondi fatti':'Rip. fatte')+'<input type="number" inputmode="numeric" min="0" max="100" data-fzd="reps" data-i="'+x+'" value="'+fe(i.reps)+'"></label>'+
+    (timed(i.id)?'':'<label>Margine<select data-fzd="rir" data-i="'+x+'"><option value="">–</option>'+['0','1','2','3','4'].map(function(v){return '<option'+(String(i.rir)===v?' selected':'')+' value="'+v+'">'+(v==='4'?'4+':v)+'</option>'}).join('')+'</select></label>')+'</div><p class="fz-note">'+fe(hint(i.id))+'</p></div></div>'}).join(''):
     '<p class="fz-empty">Scegli una routine salvata per registrare la seduta.</p>'}
 function renderLog(){var f=F(),L=f.log.slice().sort(function(a,b){return (b.date+b.t).localeCompare(a.date+a.t)});
-  $f('fzLog').innerHTML=L.length?L.map(function(e){return '<div class="fz-sv" style="align-items:flex-start"><div style="flex:1 1 220px"><b>'+fmtD(e.date)+' · '+fe(e.name)+'</b>'+(e.fat?' <span class="fz-tag">fatica '+fe(e.fat)+'/10</span>':'')+'<div class="fz-note">'+e.items.map(function(i){var n=E[i.id]?E[i.id].n:'';return fe(i.id+' '+n)+': '+(i.kg!==''&&kind(i.id)!=='c'?fmtKg(fe(i.kg))+' kg · ':'')+fe(i.sets)+' × '+fe(i.reps)+(i.rir!==''?' · margine '+fe(i.rir):'')}).join('<br>')+(e.note?'<br><em>'+fe(e.note)+'</em>':'')+'</div></div><button class="btn ghost sm" data-fz="ledit" data-s="'+fe(e.id)+'">Modifica</button><button class="btn ghost sm danger" data-fz="ldel" data-s="'+fe(e.id)+'">'+(delLog===e.id?'Conferma eliminazione':'Elimina')+'</button></div>'}).join(''):'<p class="fz-empty">Ancora nessuna seduta registrata.</p>';
+  $f('fzLog').innerHTML=L.length?L.map(function(e){return '<div class="fz-sv" style="align-items:flex-start"><div style="flex:1 1 220px"><b>'+fmtD(e.date)+' · '+fe(e.name)+'</b>'+(e.fat?' <span class="fz-tag">fatica '+fe(e.fat)+'/10</span>':'')+'<div class="fz-note">'+e.items.map(function(i){var n=E[i.id]?E[i.id].n:'';return fe(i.id+' '+n)+': '+(i.kg!==''&&kind(i.id)!=='c'?fmtKg(fe(i.kg))+' kg · ':'')+fe(i.sets)+' × '+fe(i.reps)+(timed(i.id)&&E[i.id]?' '+fe(E[i.id].u):'')+(i.rir!==''?' · margine '+fe(i.rir):'')}).join('<br>')+(e.note?'<br><em>'+fe(e.note)+'</em>':'')+'</div></div><button class="btn ghost sm" data-fz="ledit" data-s="'+fe(e.id)+'">Modifica</button><button class="btn ghost sm danger" data-fz="ldel" data-s="'+fe(e.id)+'">'+(delLog===e.id?'Conferma eliminazione':'Elimina')+'</button></div>'}).join(''):'<p class="fz-empty">Ancora nessuna seduta registrata.</p>';
   var ex={};f.log.slice().sort(function(a,b){return (a.date+a.t).localeCompare(b.date+b.t)}).forEach(function(e){e.items.forEach(function(i){if(kind(i.id)==='c'||i.kg==='')return;(ex[i.id]=ex[i.id]||[]).push(Number(i.kg))})});
   var ks=Object.keys(ex).sort();
   $f('fzProg').innerHTML=ks.length?'<ul class="fz-chk">'+ks.map(function(k){var a=ex[k],d=a[a.length-1]-a[0];return '<li class="fz-'+(d>0?'ok':'in')+'"><span class="fz-dot" aria-hidden="true">'+(d>0?'↑':'=')+'</span><span>'+fe(k+' '+(E[k]?E[k].n:''))+': '+fmtKg(a[0])+' → '+fmtKg(a[a.length-1])+' kg'+(kind(k)==='m'?' per manubrio':'')+' in '+a.length+(a.length===1?' seduta':' sedute')+'</span></li>'}).join('')+'</ul>':'<p class="fz-empty">I progressi dei carichi compariranno dopo le prime sedute.</p>'}
@@ -2593,7 +2625,7 @@ window.viewForza=function(){
   h+='<section class="card" id="fzComp"><h2>Componi routine</h2><div class="fz-comp"><div class="fz-panel">'+
     '<label class="fz-lab" for="fzName">Nome della routine</label><input id="fzName" class="fz-in" maxlength="40" placeholder="Es. Forza C" autocomplete="off"><div class="fz-err" id="fzNerr" aria-live="polite"></div><div id="fzList"></div>'+
     '<div class="fz-row"><button class="btn" data-fz="save">Salva routine</button><button class="btn ghost" data-fz="new">Nuova routine</button><button class="btn ghost" data-fz="sugg">Ripristina le routine consigliate A e B</button></div>'+
-    '<p class="fz-note">Riscaldamento di 5 minuti (cyclette e mobilità) già compreso nella durata. Le routine A e B consigliate sono tra le routine salvate: aprile da lì.</p></div>'+
+    '<p class="fz-note">Riscaldamento di 5 minuti (cyclette e mobilità) già compreso nella durata. Nei circuiti a corpo libero contano solo gli esercizi in elenco. Le routine A e B consigliate sono tra le routine salvate: aprile da lì.</p></div>'+
     '<div class="fz-panel" aria-live="polite"><div class="fz-stats" id="fzStats"></div><ul class="fz-chk" id="fzChk"></ul></div></div>'+
     '<div class="fz-panel" style="margin-top:16px"><h3>Settimana tipo</h3><ul class="fz-chk">'+
     [['in','L','Lunedì: corsa facile'],['ok','M','Martedì: Forza A (squat, la seduta più intensa, con i pogo)'],['in','M','Mercoledì: riposo o corsa facile'],['in','G','Giovedì: pista (fisso)'],['ok','V','Venerdì: Forza B (stacco rumeno, pochi salti)'],['in','S','Sabato o domenica: lungo. Meglio la domenica: con il lungo al sabato sposta la B al lunedì, dopo la corsa.']].map(function(x){return '<li class="fz-'+x[0]+'"><span class="fz-dot" aria-hidden="true">'+x[1]+'</span><span>'+x[2]+'</span></li>'}).join('')+
@@ -3044,7 +3076,7 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').replac
 
 load();render();S.pj=prefsJ();markUnsaved();if(S.loadNote)toast(S.loadNote);if(window.dbxLater)dbxLater();
 /* aggiornamento automatico: se online controlla che la pagina sul server non sia più nuova */
-var BUILD='1798454273';
+var BUILD='1798483833';
 (function(){
   if(!/^https?:$/.test(location.protocol)||!navigator.onLine||!window.fetch)return;
   try{if(sessionStorage.getItem('ag-upd')===BUILD+'|'+(readEmbed()||{}).rev)return}catch(e){}
