@@ -250,8 +250,8 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
 .fz-card h3{margin:10px 0 4px}
 .fz-card p{margin:0 0 12px;color:var(--ink-2);font-size:14px;flex:1}
 .fz-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:var(--surface);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.fz-bar small{display:block;opacity:.75}
-.fz-bar .btn{background:var(--s1);border-color:var(--s1);color:#fff}
+.fz-bar small{display:block;color:inherit;opacity:.8}.fz-barb{display:flex;gap:10px;flex-wrap:wrap}.fz-barb [hidden]{display:none}
+.fz-bar .btn{background:var(--s1);border-color:var(--s1);color:#fff}.fz-bar .btn.fz-sec{background:transparent;border-color:currentColor;color:inherit}
 @media(prefers-reduced-motion:no-preference){.fz-flash{animation:fzfl .6s}@keyframes fzfl{from{background:var(--s1)}}}
 .fz-steps{margin:0;padding-left:20px}
 .fz-row[hidden]{display:none}.fz .fzt-go{background:var(--s1);border-color:var(--s1);color:#fff}
@@ -2595,7 +2595,7 @@ function dotRow(x){return '<li class="fz-'+x[0]+'"><span class="fz-dot" aria-hid
 function renderChecks(){
   var st=F().draft,c=calc(st.items),L=checks(c),miss=['P','G','C','X','S'].filter(function(k){return !c.roles[k]}).length;
   $f('fzStats').innerHTML='<div><div class="fz-big">'+(st.items.length?c.min+'′':'–')+'</div><span>durata stimata</span></div><div><div class="fz-big">'+(c.circ?st.items.length:(5-miss)+'/5')+'</div><span>'+(c.circ?'esercizi':'ruoli coperti')+'</span></div>'+(c.circ?'':'<div><div class="fz-big">'+c.plyo+'</div><span>contatti salti</span></div>');
-  $f('fzChk').innerHTML=L.map(dotRow).join('');$f('fzTm').hidden=!c.circ;
+  $f('fzChk').innerHTML=L.map(dotRow).join('');$f('fzTm').hidden=!c.circ;$f('fzBtm').hidden=!c.circ;$f('fzBgo').classList.toggle('fz-sec',!!c.circ);
   $f('fzBsum').textContent=st.items.length?(st.name?st.name+' · ':'')+pl(st.items.length)+' · '+c.min+'′'+(c.circ?'':' · '+(5-miss)+'/5 ruoli'):'Routine vuota';
   var wa=L.filter(function(x){return x[0]==='wa'}).length;
   $f('fzBmsg').textContent=!st.items.length?'Tocca «Aggiungi» su un esercizio':wa?wa+(wa>1?' avvisi da controllare':' avviso da controllare'):c.circ?'Circuito a corpo libero':'Completa ed equilibrata'}
@@ -2822,7 +2822,7 @@ window.viewForza=function(){
     '<div class="fz-panel"><h3>Progressi</h3><div id="fzProg"></div></div></div><h3 style="margin-top:20px">Sedute registrate</h3><div id="fzLog"></div></section>';
   h+=SEC.map(function(z){return '<section class="card" id="'+z[0]+'"><h2>'+z[1]+'</h2><div class="fz-grid">'+R.filter(function(r){return r[0].charAt(0)===z[2]}).map(function(r){var e=E[r[0]];return '<article class="fz-card">'+pic(e)+'<h3>'+e.id+' '+fe(e.n)+'</h3><span class="fz-tag">'+RN[e.r]+' · '+e.sets+' × '+e.reps+' '+fe(e.u)+'</span><p>'+fe(e.d)+'</p><button class="btn" data-fz="add" data-id="'+e.id+'">Aggiungi</button></article>'}).join('')+'</div></section>'}).join('');
   h+='<div class="note" style="padding:4px 2px 0">Le figure sono schemi indicativi del movimento. In caso di dolore, fermati e chiedi a un professionista.</div>';
-  h+='<div class="fz-bar"><div><strong id="fzBsum">Routine vuota</strong><small id="fzBmsg">Tocca «Aggiungi» su un esercizio</small></div><button class="btn" data-fz="goto" data-t="fzComp">Vedi routine</button></div></div>';
+  h+='<div class="fz-bar"><div><strong id="fzBsum">Routine vuota</strong><small id="fzBmsg">Tocca «Aggiungi» su un esercizio</small></div><div class="fz-barb"><button class="btn" id="fzBtm" data-tm="start" hidden>Avvia timer</button><button class="btn" id="fzBgo" data-fz="goto" data-t="fzComp">Vedi routine</button></div></div></div>';
   return h};
 window.fzMount=function(){F();seed();$f('fzDd').value=today();all();renderSync();later()};
 
@@ -3269,16 +3269,21 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').replac
 
 load();render();S.pj=prefsJ();markUnsaved();if(S.loadNote)toast(S.loadNote);if(window.dbxLater)dbxLater();
 /* aggiornamento automatico: se online controlla che la pagina sul server non sia più nuova */
-var BUILD='1798570457';
+var BUILD='1798885834';
 (function(){
-  if(!/^https?:$/.test(location.protocol)||!navigator.onLine||!window.fetch)return;
+  var last=0;
+  function busy(){var e=document.activeElement;return !!(window.fzTimerOn||S.draft||($('#overlay')&&$('#overlay').innerHTML)||(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)))}
+  function chk(back){if(!/^https?:$/.test(location.protocol)||!navigator.onLine||!window.fetch)return;if(back&&(Date.now()-last<60000||busy()))return;last=Date.now();
   try{if(sessionStorage.getItem('ag-upd')===BUILD+'|'+(readEmbed()||{}).rev)return}catch(e){}
   fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
     var b=/var BUILD='([^']*)'/.exec(t),m=/<script id="embed"[^>]*>([\s\S]*?)<\/script>/.exec(t),rev=0;
     if(!b||!m)return;try{rev=m[1].trim()?(JSON.parse(m[1]).rev||0):0}catch(e){rev=0}
     var mine=(readEmbed()||{}).rev||0;
-    if(b[1]!==BUILD||rev>mine){try{sessionStorage.setItem('ag-upd',b[1]+'|'+rev)}catch(e){}if(window.fzTimerOn){try{sessionStorage.removeItem('ag-upd')}catch(e){}return}location.replace(location.pathname+'?r='+Date.now())}
-  }).catch(function(){})
+    if(b[1]!==BUILD||rev>mine){try{sessionStorage.setItem('ag-upd',b[1]+'|'+rev)}catch(e){}if(window.fzTimerOn||(back&&busy())){try{sessionStorage.removeItem('ag-upd')}catch(e){}return}location.replace(location.pathname+'?r='+Date.now()+location.hash)}
+  }).catch(function(){})}
+  chk(false);
+  /* anche quando si torna all'app dallo sfondo (web app su iPhone), ma non mentre si sta scrivendo, importando o usando il timer */
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true)});
 })();
 })();
 </script>
