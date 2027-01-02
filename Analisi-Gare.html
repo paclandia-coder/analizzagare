@@ -2612,7 +2612,7 @@ function renderList(){
 var delArm=null,delT=null,delLog=null,editLog=null,dItems=[];
 function renderSaved(){
   var f=F();
-  $f('fzSaved').innerHTML=f.routines.length?f.routines.slice().sort(function(a,b){return b.t-a.t}).map(function(s){var c=calc(s.items);return '<div class="fz-sv'+(s.id===f.draft.id?' fz-cur':'')+'"><b>'+fe(s.name)+'</b><span class="fz-tag">'+pl(s.items.length)+' · '+c.min+'′</span>'+(isCirc(s.items)?'<button class="btn sm" data-tm="start" data-s="'+fe(s.id)+'">Avvia timer</button>':'')+'<button class="btn ghost sm" data-fz="open" data-s="'+fe(s.id)+'">Apri</button><button class="btn ghost sm" data-fz="dup" data-s="'+fe(s.id)+'">Duplica</button><button class="btn ghost sm danger" data-fz="delr" data-s="'+fe(s.id)+'">'+(delArm===s.id?'Conferma eliminazione':'Elimina')+'</button></div>'}).join(''):'<p class="fz-empty">Nessuna routine salvata.</p>';renderWeek()}
+  $f('fzSaved').innerHTML=f.routines.length?f.routines.slice().sort(function(a,b){return b.t-a.t}).map(function(s){var c=calc(s.items);return '<div class="fz-sv'+(s.id===f.draft.id?' fz-cur':'')+'"><b>'+fe(s.name)+'</b><span class="fz-tag">'+pl(s.items.length)+' · '+c.min+'′</span>'+(isCirc(s.items)?'<button class="btn sm" data-tm="start" data-s="'+fe(s.id)+'">Avvia timer</button><button class="btn ghost sm" data-tm="test">Prova audio</button>':'')+'<button class="btn ghost sm" data-fz="open" data-s="'+fe(s.id)+'">Apri</button><button class="btn ghost sm" data-fz="dup" data-s="'+fe(s.id)+'">Duplica</button><button class="btn ghost sm danger" data-fz="delr" data-s="'+fe(s.id)+'">'+(delArm===s.id?'Conferma eliminazione':'Elimina')+'</button></div>'}).join(''):'<p class="fz-empty">Nessuna routine salvata.</p>';renderWeek()}
 
 /* ---- settimane tipo: f.weeks=[{id,name,t,d:[{c:corsa,r:id routine,n:nota}×7]}], da lunedì. Le due iniziali (WKD) valgono finché non si modificano: prima non si salva niente. Quella aperta è una scelta del dispositivo ---- */
 var GG=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
@@ -2714,9 +2714,29 @@ function tmSteps(items){
   if(out.length&&out[out.length-1].k==='r')out.pop();
   return out}
 function tmNext(i){for(var k=i+1;k<TM.st.length;k++)if(TM.st[k].k==='w')return TM.st[k];return null}
-function tmSay(t){if(!TM||!TM.voce||!window.speechSynthesis||!t)return;
-  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='it-IT';var v=speechSynthesis.getVoices().filter(function(x){return /^it/i.test(x.lang)});if(v.length)u.voice=v.filter(function(x){return x.localService})[0]||v[0];TM.u=u;speechSynthesis.speak(u)}catch(e){}}
-function tmBeep(f,d){if(!TM||!TM.ac)return;try{var c=TM.ac,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+/* audio: su iPhone il tipo 'playback' si sente anche in modalità silenziosa ('transient' e 'ambient' no). Va attivato dentro un tocco */
+var AU={ac:null,u:null,k:0};
+function tmAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC&&(!AU.ac||AU.ac.state==='closed'))AU.ac=new AC();
+    if(AU.ac&&AU.ac.state!=='running')AU.ac.resume().catch(function(){})}catch(e){}}
+function tmAudioEnd(){tmHush();try{if(AU.ac)AU.ac.suspend().catch(function(){})}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
+function tmHush(){AU.k++;AU.t=Date.now();try{speechSynthesis.cancel()}catch(e){}}
+/* Safari può perdere una frase detta subito dopo cancel(): si annulla solo se serve e si aspetta un attimo */
+function tmSpeak(t,cb){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){if(cb)cb('assente');return}
+  var k=++AU.k,busy=false;
+  function go(){if(k!==AU.k)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.volume=1;var v=speechSynthesis.getVoices().filter(function(x){return /^it/i.test(x.lang)});if(v.length)u.voice=v.filter(function(x){return x.localService})[0]||v[0];
+    if(cb){u.onstart=function(){cb('ok')};u.onerror=function(e){cb('errore '+(e.error||''))}}
+    AU.u=u;speechSynthesis.resume&&speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){if(cb)cb('errore')}}
+  try{busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();else busy=Date.now()-(AU.t||0)<150}catch(e){}
+  if(busy)setTimeout(go,150);else go()}
+function tmSay(t){if(TM&&TM.voce&&t)tmSpeak(t)}
+function tmTest(b){if(TM)return;tmAudio();tmBeep(880,.3);var el=$f('fzAu'),vo='in attesa';
+  function show(){if(!el)return;var a=AU.ac?AU.ac.state:'assente',tp=navigator.audioSession?navigator.audioSession.type:'non disponibile';
+    el.textContent='Dovresti sentire un bip e una frase. Se non li senti, alza il volume adesso e controlla che l\'audio non vada a cuffie o altoparlanti Bluetooth. Stato: bip '+(a==='running'?'attivo':a)+', voce '+(vo==='ok'?'attiva':vo)+', tipo audio '+tp+'.'}
+  if(el)el.hidden=false;show();tmSpeak('Prova audio. Se mi senti, la voce funziona.',function(x){vo=x;show()});
+  setTimeout(function(){if(vo==='in attesa')vo='non partita';show();if(!TM&&!(window.speechSynthesis&&speechSynthesis.speaking))tmAudioEnd()},6000)}
+function tmBeep(f,d){if(!AU.ac)return;try{var c=AU.ac,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function tmLock(){if(!TM||!navigator.wakeLock||document.visibilityState!=='visible'){return}
   navigator.wakeLock.request('screen').then(function(l){if(!TM||TM.run===false){l.release();return}if(TM.wl)TM.wl.release();TM.wl=l},function(){})}
 function tmUnlock(){if(TM&&TM.wl){try{TM.wl.release()}catch(e){}TM.wl=null}}
@@ -2733,18 +2753,17 @@ function tmTick(){
     var w=TM.st[TM.i+1].k==='w';tmBeep(w?1320:660,w?.5:.35);tmGo(TM.i+1);TM.left+=over}
   var s=Math.ceil(TM.left/1000);if(s<=3&&s>0&&TM.bip!==s){TM.bip=s;tmBeep(880,.12)}
   tmNums()}
-function tmPause(msg){TM.run=false;TM.msg=msg||'';clearInterval(TM.iv);try{speechSynthesis.cancel()}catch(e){}tmUnlock();tmDraw()}
+function tmPause(msg){TM.run=false;TM.msg=msg||'';clearInterval(TM.iv);tmHush();tmUnlock();tmDraw()}
 function tmPlay(){TM.run=true;TM.msg='';TM.last=performance.now();clearInterval(TM.iv);TM.iv=setInterval(tmTick,100);
-  if(TM.ac&&TM.ac.state!=='running'){try{TM.ac.resume().catch(function(){})}catch(e){}}
+  tmAudio();
   tmLock();tmAnnounce();tmDraw()}
 function tmEnd(){clearInterval(TM.iv);TM.run=false;TM.done=true;TM.left=0;tmBeep(880,.2);setTimeout(function(){tmBeep(1320,.6)},220);tmSay('Allenamento completato. Ottimo lavoro!');tmUnlock();tmDraw()}
-function tmClose(){if(!TM)return;clearInterval(TM.iv);tmUnlock();try{speechSynthesis.cancel()}catch(e){}if(TM.ac){try{TM.ac.close()}catch(e){}}
+function tmClose(){if(!TM)return;clearInterval(TM.iv);tmUnlock();tmAudioEnd();
   TM.el.remove();var pg=document.querySelector('.page');if(pg)pg.inert=false;document.body.style.overflow='';window.fzTimerOn=false;TM=null}
 function tmStart(r){if(TM)return;var st=tmSteps(r.items);if(!st.length)return;
   var el=document.createElement('div');el.className='fzt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Timer: '+r.name);el.tabIndex=-1;
   TM={r:r,st:st,i:0,el:el,run:true,voce:tmPref().voce!==0};window.fzTimerOn=true;
-  try{if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}
-  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){TM.ac=new AC();TM.ac.resume().catch(function(){})}}catch(e){}
+  tmAudio();tmBeep(660,.25);
   document.body.appendChild(el);document.body.style.overflow='hidden';var pg=document.querySelector('.page');if(pg)pg.inert=true;
   tmGo(0,true);tmPlay();el.focus()}
 function tmTot(){var t=TM.left;for(var k=TM.i+1;k<TM.st.length;k++)t+=TM.st[k].sec*1000;return Math.max(0,t)}
@@ -2771,10 +2790,11 @@ function tmJump(d){var i=TM.i,s=TM.st,k;
   TM.last=performance.now();tmGo(k,!TM.run)}
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-tm]');if(!b)return;var a=b.dataset.tm;
   if(a==='start'){var r=b.dataset.s?F().routines.filter(function(x){return x.id===b.dataset.s})[0]:{id:F().draft.id||'cur',name:F().draft.name||'Routine in composizione',items:cp(F().draft.items)};if(r&&isCirc(r.items))tmStart(r);return}
+  if(a==='test'){tmTest(b);return}
   if(!TM)return;
   if(a==='play'){if(TM.run)tmPause();else tmPlay()}
   else if(a==='next')tmJump(1);else if(a==='prev')tmJump(-1);
-  else if(a==='voce'){TM.voce=!TM.voce;tmPrefSet('voce',TM.voce?1:0);if(!TM.voce){try{speechSynthesis.cancel()}catch(e){}}else tmSay('Voce attiva');tmDraw()}
+  else if(a==='voce'){TM.voce=!TM.voce;tmPrefSet('voce',TM.voce?1:0);if(!TM.voce)tmHush();else{tmAudio();tmSay('Voce attiva')};tmDraw()}
   else if(a==='close'){if(TM.done||TM.ask){tmClose();return}TM.ask=true;tmDraw();var me=TM;setTimeout(function(){if(TM===me&&!TM.done){TM.ask=false;tmDraw()}},4000)}
   else if(a==='diary'){var id=TM.r.id;tmClose();if(!$f('fzDr'))return;resetD();var sel=$f('fzDr');if([].some.call(sel.options,function(o){return o.value===id})){sel.value=id;renderDForm()}scrollTo('fzDiary')}});
 document.addEventListener('keydown',function(ev){if(!TM||TM.done||ev.target.closest('button'))return;
@@ -2793,7 +2813,7 @@ window.viewForza=function(){
     '<p class="fz-note">Riscaldamento di 5 minuti (cyclette e mobilità) già compreso nella durata. Nei circuiti a corpo libero contano solo gli esercizi in elenco. Le routine A e B consigliate sono tra le routine salvate: aprile da lì.</p></div>'+
     '<div class="fz-panel" aria-live="polite"><div class="fz-stats" id="fzStats"></div><ul class="fz-chk" id="fzChk"></ul></div></div>'+
     '<div class="fz-panel" style="margin-top:16px" id="fzWeek"><h3>Settimane tipo</h3><p class="fz-note" style="margin:0 0 8px">Puoi avere più settimane: tocca un nome per aprirla. Per ogni giorno scegli la corsa e la routine di forza. Si salvano da sole e si sincronizzano con Dropbox.</p><div id="fzWkT" class="fz-nav" style="margin:0 0 12px" role="group" aria-label="Settimane"></div><label class="fz-lab" for="fzWkN">Nome della settimana</label><input id="fzWkN" class="fz-in" style="max-width:420px" maxlength="40" autocomplete="off"><div class="fz-err" id="fzWkE" aria-live="polite"></div><div class="fz-row" style="margin:0 0 8px"><button class="btn ghost sm" id="fzWkA" data-fz="wnew">Nuova settimana</button><button class="btn ghost sm" id="fzWkC" data-fz="wdup">Duplica</button><button class="btn ghost sm danger" id="fzWkD" data-fz="wdel">Elimina</button></div><div id="fzWk"></div><ul class="fz-chk" id="fzWkChk" aria-live="polite" style="margin-top:12px"></ul><div class="fz-row"><button class="btn ghost sm" id="fzWkR" data-fz="wreset" hidden></button></div><p class="fz-note">Settimane 1–4: carichi con 3 ripetizioni di margine (3 × 8). Dalla 5ª settimana squat e stacco passano a 4 × 5 con 2 ripetizioni di margine. Ogni 8 settimane una settimana di scarico con il 30–40% di serie in meno.</p></div>'+
-    '<h3 style="margin-top:20px">Routine salvate</h3><div id="fzSaved"></div></section>';
+    '<h3 style="margin-top:20px">Routine salvate</h3><div id="fzSaved"></div><p class="fz-note" id="fzAu" aria-live="polite" hidden></p></section>';
   h+='<section class="card" id="fzDiary"><h2>Diario delle sedute</h2><div class="fz-comp"><div class="fz-panel"><h3 id="fzDt">Registra una seduta</h3>'+
     '<div class="fz-ctl" style="margin-top:0"><label style="flex:1 1 180px">Routine<select id="fzDr"></select></label><label>Data<input type="date" id="fzDd" style="width:160px;text-align:left"></label></div><div id="fzDf"></div>'+
     '<div class="fz-ctl"><label>Fatica della seduta (1–10)<select id="fzDfat"><option value="">–</option>'+[1,2,3,4,5,6,7,8,9,10].map(function(i){return '<option>'+i+'</option>'}).join('')+'</select></label><label style="flex:1 1 200px">Note (indolenzimento, corsa del giorno dopo…)<input id="fzDn" maxlength="200" style="width:100%;text-align:left" autocomplete="off"></label></div>'+
@@ -3249,7 +3269,7 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').replac
 
 load();render();S.pj=prefsJ();markUnsaved();if(S.loadNote)toast(S.loadNote);if(window.dbxLater)dbxLater();
 /* aggiornamento automatico: se online controlla che la pagina sul server non sia più nuova */
-var BUILD='1798550128';
+var BUILD='1798570457';
 (function(){
   if(!/^https?:$/.test(location.protocol)||!navigator.onLine||!window.fetch)return;
   try{if(sessionStorage.getItem('ag-upd')===BUILD+'|'+(readEmbed()||{}).rev)return}catch(e){}
